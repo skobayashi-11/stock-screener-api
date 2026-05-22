@@ -1,0 +1,32 @@
+# Composeファイルの仕様バージョン
+version: "3.9"
+
+# service以下に起動するコンテナを記載する
+services:
+# 実務では役割名を記載
+  api:
+    # dockerfileの場所を指定、今回はカレントディレクトリを指定
+    build: .
+    # コンテナにつける名前、ログ確認やdocker psのときに便利
+    container_name: fastapi-container
+    # ホスト(ローカルPC)とコンテナのポートを接続する設定、ホスト側：コンテナ側
+    ports:
+      - "8000:8000"
+    # ホストとコンテナのディレクトリを同期、ローカルのカレントディレクトリ：コンテナ内の/app→ローカルのコード変更が即反映される
+    volumes:
+      - .:/app
+    # コンテナ起動時に実行するコマンド
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+    # uvicorn app.main:app
+    # → FastAPI のエントリポイント
+    # → app/main.py の中の app を起動
+
+    # --host 0.0.0.0
+    # → 外部（ホスト）からアクセスできるようにする
+
+    # --port 8000
+    # → コンテナ内で 8000 番を使用
+
+    # --reload
+    # → コード変更時に自動リロード（開発用）
